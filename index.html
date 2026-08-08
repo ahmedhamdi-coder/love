@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>I LOVE YOU ❤️</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+
+            background:
+                radial-gradient(
+                    circle at center,
+                    #28000d 0%,
+                    #110005 38%,
+                    #040003 72%,
+                    #000000 100%
+                );
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+
+        /* =========================
+           SCENE
+        ========================= */
+
+        .scene {
+
+            position: relative;
+
+            width: 100vw;
+            height: 100vh;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            perspective: 1100px;
+
+            overflow: hidden;
+        }
+
+
+        /* =========================
+           HEART
+        ========================= */
+
+        .heart {
+
+            position: relative;
+
+            width: min(78vw, 820px);
+            height: min(78vw, 820px);
+
+            transform-style: preserve-3d;
+
+            will-change: transform;
+        }
+
+
+        /* =========================
+           TEXT
+        ========================= */
+
+        .love {
+
+            position: absolute;
+
+            left: 50%;
+            top: 50%;
+
+            white-space: nowrap;
+
+            transform-style: preserve-3d;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            font-size:
+                clamp(9px, 1vw, 14px);
+
+            font-weight: 800;
+
+            letter-spacing:
+                0.045em;
+
+            color: #ffffff;
+
+            text-shadow:
+
+                0 0 2px #ffffff,
+
+                0 0 5px #ff709d,
+
+                0 0 9px #ff2868,
+
+                0 0 15px #ff0055,
+
+                0 0 22px rgba(255, 0, 80, 0.5);
+
+            opacity: var(--opacity);
+
+            will-change:
+                transform,
+                opacity;
+
+            pointer-events: none;
+
+            user-select: none;
+        }
+
+
+        /* =========================
+           GLOW
+        ========================= */
+
+        .glow {
+
+            position: absolute;
+
+            left: 50%;
+            top: 50%;
+
+            width: 43%;
+            height: 43%;
+
+            transform:
+                translate(-50%, -50%)
+                translateZ(-120px);
+
+            border-radius: 50%;
+
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(255, 0, 80, 0.20) 0%,
+                    rgba(255, 0, 80, 0.07) 35%,
+                    transparent 72%
+                );
+
+            filter: blur(42px);
+
+            pointer-events: none;
+
+            animation:
+                glowPulse 4s ease-in-out infinite alternate;
+        }
+
+
+        @keyframes glowPulse {
+
+            from {
+
+                opacity: 0.35;
+
+                transform:
+                    translate(-50%, -50%)
+                    translateZ(-120px)
+                    scale(0.92);
+            }
+
+            to {
+
+                opacity: 0.75;
+
+                transform:
+                    translate(-50%, -50%)
+                    translateZ(-120px)
+                    scale(1.08);
+            }
+        }
+
+
+        /* =========================
+           TITLE
+        ========================= */
+
+        .title {
+
+            position: fixed;
+
+            top: 5%;
+            left: 50%;
+
+            transform:
+                translateX(-50%);
+
+            color:
+                rgba(255, 180, 210, 0.55);
+
+            font-size:
+                clamp(9px, 1vw, 13px);
+
+            font-weight: 600;
+
+            letter-spacing:
+                0.4em;
+
+            text-transform:
+                uppercase;
+
+            white-space:
+                nowrap;
+
+            text-shadow:
+                0 0 10px rgba(255, 0, 90, 0.5);
+
+            pointer-events: none;
+        }
+
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 600px) {
+
+            .heart {
+
+                width: 94vw;
+                height: 94vw;
+            }
+
+            .love {
+
+                font-size: 6.5px;
+
+                letter-spacing:
+                    0.025em;
+            }
+
+            .title {
+
+                top: 4%;
+
+                font-size: 8px;
+
+                letter-spacing:
+                    0.2em;
+            }
+        }
+
+
+        @media (max-width: 380px) {
+
+            .love {
+
+                font-size: 5.5px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <div class="scene">
+
+        <div
+            class="heart"
+            id="heart"
+        >
+
+            <div class="glow"></div>
+
+        </div>
+
+    </div>
+
+
+    <div class="title">
+        I LOVE YOU
+    </div>
+
+
+
+    <script>
+
+        /* =====================================================
+           SETTINGS
+        ===================================================== */
+
+        const heart =
+            document.getElementById("heart");
+
+
+        /*
+         * عدد الكلمات
+         */
+
+        const totalItems = 80;
+
+
+        /*
+         * سرعة الحركة
+         */
+
+        const FLOW_SPEED = 0.0015;
+
+
+        /*
+         * دقة منحنى القلب
+         */
+
+        const samples = 5000;
+
+
+
+        /* =====================================================
+           HEART EQUATION
+        ===================================================== */
+
+        function heartPoint(t) {
+
+            const x =
+                16 *
+                Math.pow(
+                    Math.sin(t),
+                    3
+                );
+
+
+            const y =
+                13 *
+                Math.cos(t)
+
+                -
+
+                5 *
+                Math.cos(2 * t)
+
+                -
+
+                2 *
+                Math.cos(3 * t)
+
+                -
+
+                Math.cos(4 * t);
+
+
+            return {
+
+                x: x,
+
+                y: -y
+            };
+        }
+
+
+
+        /* =====================================================
+           ARC LENGTH
+        ===================================================== */
+
+        const arcTable = [];
+
+        let totalLength = 0;
+
+
+        let previous =
+            heartPoint(0);
+
+
+        arcTable.push({
+
+            t: 0,
+
+            length: 0
+        });
+
+
+        for (
+            let i = 1;
+            i <= samples;
+            i++
+        ) {
+
+            const t =
+                (
+                    i /
+                    samples
+                )
+                *
+                Math.PI
+                *
+                2;
+
+
+            const current =
+                heartPoint(t);
+
+
+            const dx =
+                current.x -
+                previous.x;
+
+
+            const dy =
+                current.y -
+                previous.y;
+
+
+            const segment =
+                Math.sqrt(
+                    dx * dx +
+                    dy * dy
+                );
+
+
+            totalLength +=
+                segment;
+
+
+            arcTable.push({
+
+                t: t,
+
+                length:
+                    totalLength
+            });
+
+
+            previous =
+                current;
+        }
+
+
+
+        /* =====================================================
+           DISTANCE TO T
+        ===================================================== */
+
+        function getTFromDistance(distance) {
+
+            distance =
+                (
+                    (
+                        distance %
+                        totalLength
+                    )
+                    +
+                    totalLength
+                )
+                %
+                totalLength;
+
+
+            let low = 0;
+
+            let high =
+                arcTable.length - 1;
+
+
+            while (
+                low < high
+            ) {
+
+                const mid =
+                    Math.floor(
+                        (
+                            low +
+                            high
+                        ) / 2
+                    );
+
+
+                if (
+                    arcTable[mid].length <
+                    distance
+                ) {
+
+                    low =
+                        mid + 1;
+
+                } else {
+
+                    high =
+                        mid;
+                }
+            }
+
+
+            const current =
+                arcTable[low];
+
+
+            const previous =
+                arcTable[
+                    Math.max(
+                        0,
+                        low - 1
+                    )
+                ];
+
+
+            const range =
+                current.length -
+                previous.length;
+
+
+            const ratio =
+                range > 0
+
+                    ?
+
+                    (
+                        distance -
+                        previous.length
+                    )
+                    /
+                    range
+
+                    :
+
+                    0;
+
+
+            return (
+
+                previous.t +
+
+                (
+                    current.t -
+                    previous.t
+                )
+                *
+                ratio
+            );
+        }
+
+
+
+        /* =====================================================
+           SCALE
+        ===================================================== */
+
+        function getScale() {
+
+            return (
+
+                Math.min(
+                    window.innerWidth,
+                    window.innerHeight
+                )
+                /
+                43
+
+            );
+        }
+
+
+
+        /* =====================================================
+           CREATE HEART
+        ===================================================== */
+
+        function createHeart() {
+
+            document
+                .querySelectorAll(".love")
+                .forEach(
+                    element => {
+                        element.remove();
+                    }
+                );
+
+
+            const scale =
+                getScale();
+
+
+            for (
+                let i = 0;
+                i < totalItems;
+                i++
+            ) {
+
+                /*
+                 * Create element
+                 */
+
+                const love =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                love.className =
+                    "love";
+
+
+                /*
+                 * Index
+                 */
+
+                love.style.setProperty(
+                    "--i",
+                    i
+                );
+
+
+                /*
+                 * Even spacing
+                 * along heart
+                 */
+
+                const distance =
+                    (
+                        i /
+                        totalItems
+                    )
+                    *
+                    totalLength;
+
+
+                const t =
+                    getTFromDistance(
+                        distance
+                    );
+
+
+                /*
+                 * Position
+                 */
+
+                const point =
+                    heartPoint(t);
+
+
+                const x =
+                    point.x *
+                    scale;
+
+
+                const y =
+                    point.y *
+                    scale;
+
+
+                /*
+                 * IMPORTANT:
+                 *
+                 * No rotation.
+                 *
+                 * Text stays completely
+                 * horizontal.
+                 */
+
+                const angle = 0;
+
+
+                /*
+                 * Very small 3D depth
+                 */
+
+                const z =
+                    Math.sin(
+                        t * 2
+                    )
+                    *
+                    12;
+
+
+                const depth =
+                    (
+                        Math.sin(
+                            t * 2
+                        )
+                        +
+                        1
+                    )
+                    /
+                    2;
+
+
+                const opacity =
+                    0.72 +
+                    depth * 0.28;
+
+
+                /*
+                 * Text
+                 */
+
+                love.textContent =
+                    "I LOVE YOU";
+
+
+                /*
+                 * Save path position
+                 */
+
+                love.dataset.distance =
+                    distance;
+
+
+                /*
+                 * Initial position
+                 */
+
+                love.style.transform =
+
+                    `translate3d(
+                        ${x}px,
+                        ${y}px,
+                        ${z}px
+                    )
+                    translate(-50%, -50%)`;
+
+
+                love.style.opacity =
+                    opacity;
+
+
+                /*
+                 * Add
+                 */
+
+                heart.appendChild(
+                    love
+                );
+            }
+        }
+
+
+
+        /* =====================================================
+           START
+        ===================================================== */
+
+        createHeart();
+
+
+
+        /* =====================================================
+           FLOW
+        ===================================================== */
+
+        let flowDistance = 0;
+
+        let lastTime =
+            performance.now();
+
+
+        function animate(now) {
+
+            const delta =
+                Math.min(
+                    40,
+                    now - lastTime
+                );
+
+
+            lastTime =
+                now;
+
+
+            /*
+             * Slow movement
+             */
+
+            flowDistance +=
+                delta *
+                FLOW_SPEED;
+
+
+            const scale =
+                getScale();
+
+
+            const words =
+                document.querySelectorAll(
+                    ".love"
+                );
+
+
+            words.forEach(
+                love => {
+
+                    /*
+                     * Original position
+                     */
+
+                    const originalDistance =
+                        parseFloat(
+                            love.dataset.distance
+                        );
+
+
+                    /*
+                     * Move on heart path
+                     */
+
+                    const distance =
+                        originalDistance +
+                        flowDistance;
+
+
+                    const t =
+                        getTFromDistance(
+                            distance
+                        );
+
+
+                    /*
+                     * New point
+                     */
+
+                    const point =
+                        heartPoint(t);
+
+
+                    const x =
+                        point.x *
+                        scale;
+
+
+                    const y =
+                        point.y *
+                        scale;
+
+
+                    /*
+                     * Small depth
+                     */
+
+                    const z =
+                        Math.sin(
+                            t * 2
+                        )
+                        *
+                        12;
+
+
+                    /*
+                     * Depth brightness
+                     */
+
+                    const depth =
+                        (
+                            Math.sin(
+                                t * 2
+                            )
+                            +
+                            1
+                        )
+                        /
+                        2;
+
+
+                    const opacity =
+                        0.70 +
+                        depth * 0.30;
+
+
+                    /*
+                     * IMPORTANT:
+                     *
+                     * No rotateZ here.
+                     *
+                     * The words remain straight.
+                     */
+
+                    love.style.transform =
+
+                        `translate3d(
+                            ${x}px,
+                            ${y}px,
+                            ${z}px
+                        )
+                        translate(-50%, -50%)`;
+
+
+                    love.style.opacity =
+                        opacity;
+                }
+            );
+
+
+            requestAnimationFrame(
+                animate
+            );
+        }
+
+
+        requestAnimationFrame(
+            animate
+        );
+
+
+
+        /* =====================================================
+           SUBTLE CAMERA
+        ===================================================== */
+
+        let cameraTime = 0;
+
+
+        function cameraAnimation() {
+
+            cameraTime += 0.003;
+
+
+            const rotateX =
+                Math.sin(
+                    cameraTime
+                )
+                *
+                1.0;
+
+
+            const rotateY =
+                Math.cos(
+                    cameraTime
+                )
+                *
+                2.0;
+
+
+            const moveX =
+                Math.sin(
+                    cameraTime * 0.7
+                )
+                *
+                1;
+
+
+            const moveY =
+                Math.cos(
+                    cameraTime * 0.8
+                )
+                *
+                1;
+
+
+            heart.style.transform =
+
+                `translate3d(
+                    ${moveX}px,
+                    ${moveY}px,
+                    0
+                )
+                rotateX(
+                    ${rotateX}deg
+                )
+                rotateY(
+                    ${rotateY}deg
+                )`;
+
+
+            requestAnimationFrame(
+                cameraAnimation
+            );
+        }
+
+
+        cameraAnimation();
+
+
+
+        /* =====================================================
+           RESIZE
+        ===================================================== */
+
+        let resizeTimer;
+
+
+        window.addEventListener(
+            "resize",
+            () => {
+
+                clearTimeout(
+                    resizeTimer
+                );
+
+
+                resizeTimer =
+                    setTimeout(
+                        createHeart,
+                        200
+                    );
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>
